@@ -1,0 +1,13 @@
+*
+!public/
+!public/index.html
+!public/app.js
+!public/style.css
+!api/
+!api/google.js
+!api/search.js
+!api/status.js
+!lib/
+!lib/handler.js
+!package.json
+!vercel.json
