@@ -10,51 +10,51 @@ AdHunt helps shoppers in India find sellers they might miss in a regular product
 ```mermaid
 flowchart TD
 
-subgraph group_shopper["Shopper"]
-  node_shopper_2(("Shopper"))
+subgraph group_search_interface["Search interface"]
   node_search_and_filter_app["Search and filter app<br/>[app.js]"]
 end
 
-subgraph group_api_endpoints["API endpoints"]
-  node_google_search_endpoint["Google search endpoint<br/>[google.js]"]
-  node_social_ads_endpoint["Social ads endpoint<br/>[search.js]"]
+subgraph group_vercel_api["Vercel API"]
+  node_google_endpoint["Google endpoint<br/>[google.js]"]
+  node_meta_search_endpoint["Meta search endpoint<br/>[search.js]"]
   node_status_endpoint["Status endpoint<br/>[status.js]"]
-  node_shared_request_handler["Shared request handler<br/>[handler.js]"]
+  node_request_handler["Request handler<br/>[handler.js]"]
 end
 
 subgraph group_search_service["Search service"]
   node_search_service_2["Search service<br/>[index.js]"]
-  node_google_results_normalizer["Google results normalizer<br/>[google.mjs]"]
-  node_meta_ads_fetcher["Meta ads fetcher<br/>[adverts.mjs]"]
-  node_local_results_database[("Local results database<br/>[local-db.mjs]")]
+  node_google_results["Google results<br/>[google.mjs]"]
+  node_meta_ads["Meta ads<br/>[adverts.mjs]"]
+  node_search_builder["Search builder<br/>[build.mjs]"]
+  node_local_database[("Local database<br/>[local-db.mjs]")]
 end
 
-subgraph group_outside_providers["Outside providers"]
-  node_serpapi{{"SerpApi"}}
-  node_meta_ad_library{{"Meta ad library"}}
-end
+node_shopper(("Shopper"))
+node_serpapi{{"SerpApi"}}
 
-node_shopper_2 -->|"enters query"| node_search_and_filter_app
-node_search_and_filter_app -.->|"requests Google results"| node_google_search_endpoint
-node_search_and_filter_app -.->|"requests social ads"| node_social_ads_endpoint
-node_search_and_filter_app -.->|"checks readiness"| node_status_endpoint
-node_google_search_endpoint -->|"validates request"| node_shared_request_handler
-node_shared_request_handler -.->|"forwards search request"| node_search_service_2
-node_search_service_2 -.->|"normalizes Google listings"| node_google_results_normalizer
-node_search_service_2 -.->|"fetches Meta ads"| node_meta_ads_fetcher
-node_search_service_2 -.->|"caches results"| node_local_results_database
-node_google_results_normalizer -->|"queries Google India"| node_serpapi
-node_meta_ads_fetcher -->|"queries active ads"| node_meta_ad_library
+node_shopper -->|"searches and saves"| node_search_and_filter_app
+node_search_and_filter_app -.->|"requests listings"| node_google_endpoint
+node_search_and_filter_app -.->|"requests ads"| node_meta_search_endpoint
+node_google_endpoint -->|"validates and forwards"| node_request_handler
+node_meta_search_endpoint -->|"validates and forwards"| node_request_handler
+node_status_endpoint -->|"validates and forwards"| node_request_handler
+node_request_handler -.->|"relays requests"| node_search_service_2
+node_search_service_2 -.->|"fetches listings"| node_google_results
+node_search_service_2 -.->|"builds queries"| node_search_builder
+node_google_results -->|"fetches Google results"| node_serpapi
+node_meta_ads -->|"fetches Meta ads"| node_serpapi
+node_local_database -.->|"returns search state"| node_search_service_2
 
 click node_search_and_filter_app "https://github.com/AftabSheikh92/adhunt-india/blob/main/public/app.js"
-click node_google_search_endpoint "https://github.com/AftabSheikh92/adhunt-india/blob/main/api/google.js"
-click node_social_ads_endpoint "https://github.com/AftabSheikh92/adhunt-india/blob/main/api/search.js"
+click node_google_endpoint "https://github.com/AftabSheikh92/adhunt-india/blob/main/api/google.js"
+click node_meta_search_endpoint "https://github.com/AftabSheikh92/adhunt-india/blob/main/api/search.js"
 click node_status_endpoint "https://github.com/AftabSheikh92/adhunt-india/blob/main/api/status.js"
-click node_shared_request_handler "https://github.com/AftabSheikh92/adhunt-india/blob/main/lib/handler.js"
+click node_request_handler "https://github.com/AftabSheikh92/adhunt-india/blob/main/lib/handler.js"
 click node_search_service_2 "https://github.com/AftabSheikh92/adhunt-india/blob/main/backend/index.js"
-click node_google_results_normalizer "https://github.com/AftabSheikh92/adhunt-india/blob/main/backend/google.mjs"
-click node_meta_ads_fetcher "https://github.com/AftabSheikh92/adhunt-india/blob/main/backend/adverts.mjs"
-click node_local_results_database "https://github.com/AftabSheikh92/adhunt-india/blob/main/backend/local-db.mjs"
+click node_google_results "https://github.com/AftabSheikh92/adhunt-india/blob/main/backend/google.mjs"
+click node_meta_ads "https://github.com/AftabSheikh92/adhunt-india/blob/main/backend/adverts.mjs"
+click node_search_builder "https://github.com/AftabSheikh92/adhunt-india/blob/main/backend/build.mjs"
+click node_local_database "https://github.com/AftabSheikh92/adhunt-india/blob/main/backend/local-db.mjs"
 
 classDef toneNeutral fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
 classDef toneBlue fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554
@@ -63,13 +63,14 @@ classDef toneMint fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d
 classDef toneRose fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#881337
 classDef toneIndigo fill:#e0e7ff,stroke:#4f46e5,stroke-width:1.5px,color:#312e81
 classDef toneTeal fill:#ccfbf1,stroke:#0f766e,stroke-width:1.5px,color:#134e4a
-class node_shopper_2,node_search_and_filter_app toneBlue
-class node_google_search_endpoint,node_social_ads_endpoint,node_status_endpoint,node_shared_request_handler toneAmber
-class node_search_service_2,node_google_results_normalizer,node_meta_ads_fetcher,node_local_results_database toneMint
-class node_serpapi,node_meta_ad_library toneRose
+class node_search_and_filter_app toneBlue
+class node_google_endpoint,node_meta_search_endpoint,node_status_endpoint,node_request_handler toneAmber
+class node_search_service_2,node_google_results,node_meta_ads,node_search_builder,node_local_database,node_serpapi toneMint
+class node_shopper toneIndigo
 ```
 
 [Open in GitDiagram](https://gitdiagram.com/AftabSheikh92/adhunt-india)
+<!-- GitDiagram source dcca612bbae4ac9e2ec6f796a3ff91d7655f322d1f9091683975acf46b0c0004 -->
 <!-- GITDIAGRAM:END -->
 
 ## Using AdHunt
